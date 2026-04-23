@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOCK BY GALXXX</title>
+
+<style>
+
+html, body{
+    width:100%;
+    height:100%;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:#000;
+    font-family:monospace;
+    filter: grayscale(100%) contrast(120%);
+}
+
+/* CRT */
+body::after{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.15),
+        rgba(0,0,0,0.15) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+    pointer-events:none;
+    mix-blend-mode:overlay;
+}
+
+/* MATRIX */
+#matrix{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none; /* 🔥 FIX */
+}
+
+/* LOCK */
+#lockScreen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999; /* 🔥 FIX */
+    pointer-events:auto;
+}
+
+.lock{
+    border:2px solid white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 20px white;
+    width:90%;
+    max-width:400px;
+    background:rgba(0,0,0,0.85);
+    color:#fff;
+    position:relative;
+    z-index:9999;
+}
+
+.title{
+    text-align:center;
+    font-size:22px;
+    text-shadow:0 0 10px white;
+}
+
+.bigText{
+    font-size:18px;
+    color:#00ffcc;
+    text-shadow:0 0 10px #00ffcc;
+    font-weight:bold;
+}
+
+.terminal{
+    margin-top:15px;
+    background:black;
+    padding:10px;
+    border:1px solid white;
+    border-radius:10px;
+    height:120px;
+}
+
+input{
+    width:150px;
+    padding:10px;
+    background:black;
+    border:1px solid white;
+    color:white;
+    text-align:center;
+}
+
+button{
+    margin-top:10px;
+    padding:10px;
+    background:white;
+    border:none;
+    color:black;
+    cursor:pointer;
+}
+
+/* SHAKE */
+.shake{animation:shake 0.3s;}
+@keyframes shake{
+    25%{transform:translate(-8px,4px)}
+    50%{transform:translate(8px,-4px)}
+    75%{transform:translate(-8px,4px)}
+}
+
+/* FLASH */
+#flash{
+    position:fixed;
+    inset:0;
+    background:white;
+    opacity:0;
+    z-index:999;
+}
+
+/* WARNING */
+.warning{
+    margin-top:15px;
+    color:#ff3b3b;
+    font-size:14px;
+    text-shadow:0 0 8px red;
+    animation:blink 1s infinite;
+}
+@keyframes blink{
+    50%{opacity:0.3;}
+}
+
+/* RAIN */
+.falling{
+    position:absolute;
+    color:#fff;
+    font-weight:bold;
+    pointer-events:none;
+    text-shadow:0 0 5px white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="flash"></div>
+<canvas id="matrix"></canvas>
+
+<div id="lockScreen">
+<div class="lock" id="box">
+
+<div class="title">⚡ LOCK BY GALXXX</div>
+
+<div class="terminal">
+<div class="bigText">08973572323 (DANA)</div>
+<div class="bigText">SEND 50K TO UNLOCK</div>
+</div>
+
+<div style="text-align:center;margin-top:15px;">
+<p>ENTER PIN</p>
+<input type="password" id="pin" maxlength="6">
+<br>
+<button onclick="checkPin()">UNLOCK</button>
+
+<div class="warning">
+ACCESS DENIED<br>
+DEVICE LOCKED
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- AUDIO -->
+<audio id="scarySound" loop muted>
+<source src="SCARY.mp3">
+</audio>
+
+<audio id="errorSound">
+<source src="error.mp3">
+</audio>
+
+<script>
+
+/* SOUND */
+window.addEventListener("load", () => {
+    const sound = document.getElementById("scarySound");
+
+    sound.play().then(()=>{
+        sound.muted=false;
+        sound.volume=0.6;
+    }).catch(()=>{
+        document.addEventListener("click", ()=>{
+            sound.muted=false;
+            sound.play();
+        },{once:true});
+    });
+
+    // 🔥 AUTO FOCUS
+    document.getElementById("pin").focus();
+});
+
+/* 🔥 ENTER KEY FIX */
+document.getElementById("pin").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+        checkPin();
+    }
+});
+
+/* ERROR */
+function errorEffect(){
+    let flash=document.getElementById("flash");
+    let sound=document.getElementById("errorSound");
+
+    sound.play().catch(()=>{});
+
+    flash.style.opacity=1;
+    setTimeout(()=>flash.style.opacity=0,100);
+}
+
+/* PIN */
+function checkPin(){
+    let pin=document.getElementById("pin");
+    let box=document.getElementById("box");
+
+    if(pin.value==="GALXXX"){
+        location.replace("about:blank");
+    }else{
+        errorEffect();
+
+        box.classList.add("shake");
+        setTimeout(()=>box.classList.remove("shake"),300);
+
+        pin.value="";
+        pin.focus(); // 🔥 tetap fokus
+    }
+}
+
+/* MATRIX */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let chars="01GALXXX🤪".split("");
+let drops=Array(Math.floor(window.innerWidth/14)).fill(1);
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#fff";
+    ctx.font="14px monospace";
+
+    drops.forEach((y,i)=>{
+        let text=chars[Math.random()*chars.length|0];
+        ctx.fillText(text,i*14,y*14);
+        if(y*14>canvas.height && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+    });
+}
+setInterval(draw,33);
+
+/* RAIN ANTI LAG */
+const maxRain = 30;
+let rains = [];
+
+function createRain(){
+    if(rains.length > maxRain) return;
+
+    let el=document.createElement("div");
+    el.className="falling";
+    el.innerText="GALXXNIBOUSS🤪🤪";
+
+    el.x=Math.random()*window.innerWidth;
+    el.y=-20;
+    el.speed=6 + Math.random()*4;
+
+    el.style.left=el.x+"px";
+    el.style.top=el.y+"px";
+
+    document.body.appendChild(el);
+    rains.push(el);
+}
+
+function animateRain(){
+    rains.forEach((el,i)=>{
+        el.y += el.speed;
+        el.style.top = el.y+"px";
+
+        if(el.y > window.innerHeight){
+            el.remove();
+            rains.splice(i,1);
+        }
+    });
+
+    requestAnimationFrame(animateRain);
+}
+
+setInterval(createRain,100);
+animateRain();
+
+</script>
+
+</body>
+</html>
