@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOCK BY GALXXX</title>
+
+<style>
+
+html, body{
+    width:100%;
+    height:100%;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:#000;
+    font-family:monospace;
+    filter: grayscale(100%) contrast(120%);
+}
+
+/* CRT */
+body::after{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.15),
+        rgba(0,0,0,0.15) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+    pointer-events:none;
+    mix-blend-mode:overlay;
+}
+
+/* MATRIX */
+#matrix{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+/* LOCK */
+#lockScreen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+}
+
+.lock{
+    border:2px solid white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 20px white;
+    width:90%;
+    max-width:400px;
+    background:rgba(0,0,0,0.85);
+    color:#fff;
+}
+
+.title{
+    text-align:center;
+    font-size:22px;
+    text-shadow:0 0 10px white;
+}
+
+.terminal{
+    margin-top:15px;
+    background:black;
+    padding:10px;
+    border:1px solid white;
+    border-radius:10px;
+    height:120px;
+}
+
+input{
+    width:150px;
+    padding:10px;
+    background:black;
+    border:1px solid white;
+    color:white;
+    text-align:center;
+}
+
+button{
+    margin-top:10px;
+    padding:10px;
+    background:white;
+    border:none;
+    color:black;
+    cursor:pointer;
+}
+
+/* SHAKE */
+.shake{animation:shake 0.3s;}
+
+@keyframes shake{
+    0%{transform:translate(0)}
+    25%{transform:translate(-8px,4px)}
+    50%{transform:translate(8px,-4px)}
+    75%{transform:translate(-8px,4px)}
+    100%{transform:translate(0)}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="lockScreen">
+    <div class="lock" id="box">
+        <div class="title">⚡ LOCK BY GALXXX</div>
+
+        <div class="terminal">
+            <div>> BOOT SYSTEM...</div>
+            <div>> MONOCHROME ACTIVE</div>
+        </div>
+
+        <div style="text-align:center;margin-top:15px;">
+            <p>ENTER PIN</p>
+            <input type="password" id="pin" maxlength="6">
+            <br>
+            <button onclick="checkPin()">UNLOCK</button>
+        </div>
+    </div>
+</div>
+
+<!-- 🔊 AUDIO (VERSI MAKSIMAL) -->
+<audio id="scarySound" loop muted>
+    <source src="SCARY.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* 🔊 SOUND SUPER COMBINE (AUTO + FORCE + FALLBACK) */
+window.addEventListener("load", () => {
+    const sound = document.getElementById("scarySound");
+
+    // 1. coba autoplay (mute)
+    sound.play().then(() => {
+        sound.muted = false;
+        sound.volume = 0.6;
+    }).catch(() => {
+
+        // 2. fallback semua interaksi
+        const start = () => {
+            sound.muted = false;
+            sound.volume = 0.6;
+            sound.play();
+        };
+
+        document.addEventListener("click", start, { once: true });
+        document.addEventListener("touchstart", start, { once: true });
+        document.addEventListener("keydown", start, { once: true });
+    });
+});
+
+/* PIN CHECK */
+function checkPin(){
+    let pin=document.getElementById("pin");
+
+    if(pin.value==="GALXXX"){
+        document.body.innerHTML="";
+        setTimeout(()=>location.replace("about:blank"),200);
+    }else{
+        let box=document.getElementById("box");
+        box.classList.add("shake");
+        setTimeout(()=>box.classList.remove("shake"),300);
+        pin.value="";
+    }
+}
+
+/* MATRIX */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let chars="01GALXXXNIBOUSS🤤".split("");
+let font=14;
+let columns=canvas.width/font;
+let drops=Array.from({length:columns},()=>1);
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="rgba(255,255,255,0.7)";
+    ctx.font=font+"px monospace";
+
+    for(let i=0;i<drops.length;i++){
+        let text=chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text,i*font,drops[i]*font);
+
+        if(drops[i]*font>canvas.height && Math.random()>0.975){
+            drops[i]=0;
+        }
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+</script>
+
+</body>
+</htmp>
